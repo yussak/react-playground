@@ -26,16 +26,20 @@ npm ci
 cp .env.example .env
 docker compose up -d --wait db
 npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
 - Web は [http://localhost:3000](http://localhost:3000)。
+- カンバンは [http://localhost:3000/kanban](http://localhost:3000/kanban)。`GET /api/kanban/cards` で PostgreSQL のカードを取得します。
 - API のヘルスチェックは [http://127.0.0.1:3001/api/health](http://127.0.0.1:3001/api/health)。マイグレーション済みのテーブルを DB に問い合わせ、成功時は `200`、失敗時は `503` を返します。
-- OpenAPI 3.1 の定義は [http://127.0.0.1:3001/api/openapi.json](http://127.0.0.1:3001/api/openapi.json)。API のレスポンス定義とブラウザでのレスポンス検証は、同じ共有 Zod スキーマを使います。
+- OpenAPI 3.1 の定義は [http://127.0.0.1:3001/api/openapi.json](http://127.0.0.1:3001/api/openapi.json)。ヘルスチェックのレスポンス定義とブラウザでの検証は、同じ共有 Zod スキーマを使います。
 
 ブラウザは Web と同じオリジンの `/api` にリクエストし、Vite が API に転送します。開発用の設定はルートの `.env` に置きます。ポートを変える場合は `WEB_PORT`、`API_PORT` を更新し、DB のポートや認証情報を変える場合は対応する接続 URL も更新してください。初期化済みの開発用ボリュームには作成時のユーザーと認証情報が残ります。`.env` は Git の管理対象外です。
 
 DB スキーマを変更したら `npm run db:generate -- --name=変更内容` で生成した `apps/api/drizzle/` 内の SQL とメタデータを確認し、コードと一緒にコミットします。`npm run db:migrate` で開発用 DB に適用できます。
+
+`npm run db:seed` はカンバンのサンプルカードを4枚登録します。同じ ID のカードが既にある場合は、そのデータを保持します。
 
 ## テスト
 
@@ -48,7 +52,7 @@ npm run test:e2e
 
 Linux でブラウザのシステム依存パッケージが不足している場合は、`npm exec -- playwright install --with-deps chromium` を使います。
 
-Vitest のテストは DB を起動せずに実行でき、Web のテストは React Testing Library を使います。Playwright は `TEST_DATABASE_URL` の DB をマイグレーションしてから、Web と API をそれぞれ `3100`、`3101` で起動します。開発用 DB とテスト用 DB はコンテナ、ポート、認証情報、データ領域が別です。テスト用 DB のデータはコンテナを停止すると消えます。
+Vitest のテストは DB を起動せずに実行でき、Web のテストは React Testing Library を使います。Playwright は `TEST_DATABASE_URL` の DB にマイグレーションとシードを適用してから、Web と API をそれぞれ `3100`、`3101` で起動します。開発用 DB とテスト用 DB はコンテナ、ポート、認証情報、データ領域が別です。テスト用 DB のデータはコンテナを停止すると消えます。
 
 ## コマンド
 
@@ -62,6 +66,7 @@ Vitest のテストは DB を起動せずに実行でき、Web のテストは R
 | `npm run db:generate`     | スキーマ差分から SQL マイグレーションを生成 |
 | `npm run db:migrate`      | 開発用 DB に適用                            |
 | `npm run db:migrate:test` | E2E テスト用 DB に適用                      |
+| `npm run db:seed`         | 開発用 DB にカンバンのサンプルを登録        |
 | `npm run typecheck`       | 全 workspace と E2E の型チェック            |
 | `npm run lint`            | ESLint で検査                               |
 | `npm run format`          | Prettier で整形                             |
