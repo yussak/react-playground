@@ -1,0 +1,43 @@
+{
+  "name": "react-playground",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": "26.15.0",
+    "npm": "12.2.3"
+  },
+  "packageManager": "npm@12.2.3",
+  "scripts": {
+    "dev": "concurrently --kill-others --names web,api \"npm run dev:web\" \"npm run dev:api\"",
+    "dev:web": "npm run dev --workspace @react-playground/web",
+    "dev:api": "npm run dev --workspace @react-playground/api",
+    "db:generate": "npm run db:generate --workspace @react-playground/api --",
+    "db:migrate": "npm run db:migrate --workspace @react-playground/api",
+    "db:migrate:test": "cross-env NODE_ENV=test npm run db:migrate",
+    "typecheck": "tsc --project tsconfig.json && npm run typecheck --workspaces",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test",
+    "build": "npm run build --workspace @react-playground/shared --workspace @react-playground/api --workspace @react-playground/web"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "concurrently": "10.1.0",
+    "cross-env": "10.1.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}
