@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App'
 
@@ -15,7 +16,7 @@ describe('App', () => {
       .mockResolvedValue(Response.json({ status: 'ok', database: 'connected' }))
     vi.stubGlobal('fetch', fetchHealth)
 
-    render(<App />)
+    render(<App />, { wrapper: MemoryRouter })
 
     const status = within(screen.getByRole('status'))
     expect(await status.findByText('接続済み')).toBeInTheDocument()
@@ -38,7 +39,7 @@ describe('App', () => {
         ),
     )
 
-    render(<App />)
+    render(<App />, { wrapper: MemoryRouter })
 
     const status = within(screen.getByRole('status'))
     expect(await status.findByText('接続エラー')).toBeInTheDocument()
