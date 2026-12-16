@@ -3,7 +3,7 @@ import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import { createApp } from './app.js'
 import { apiPort, getDatabaseUrl } from './env.js'
-import { playgroundHealth } from './schema.js'
+import { kanbanCards, playgroundHealth } from './schema.js'
 
 const pool = new Pool({
   connectionString: getDatabaseUrl(),
@@ -15,9 +15,17 @@ pool.on('error', (error) =>
 )
 
 const db = drizzle(pool)
-const app = createApp(async () => {
-  await db.select({ id: playgroundHealth.id }).from(playgroundHealth).limit(1)
-})
+const app = createApp(
+  async () => {
+    await db.select({ id: playgroundHealth.id }).from(playgroundHealth).limit(1)
+  },
+  () =>
+    db
+      .select()
+      .from(kanbanCards)
+      .orderBy(kanbanCards.position, kanbanCards.id)
+      .execute(),
+)
 
 serve(
   { fetch: app.fetch, hostname: '127.0.0.1', port: apiPort },

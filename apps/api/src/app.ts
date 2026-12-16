@@ -2,6 +2,7 @@ import { createRoute, OpenAPIHono } from '@hono/zod-openapi'
 import {
   healthOkSchema,
   healthUnavailableSchema,
+  type KanbanCard,
 } from '@react-playground/shared'
 
 const healthRoute = createRoute({
@@ -20,7 +21,10 @@ const healthRoute = createRoute({
   },
 })
 
-export function createApp(checkDatabase: () => Promise<void>) {
+export function createApp(
+  checkDatabase: () => Promise<void>,
+  listKanbanCards: () => Promise<KanbanCard[]>,
+) {
   const app = new OpenAPIHono()
 
   app.openapi(healthRoute, async (c) => {
@@ -31,6 +35,11 @@ export function createApp(checkDatabase: () => Promise<void>) {
       return c.json({ status: 'unavailable', database: 'unavailable' }, 503)
     }
     return c.json({ status: 'ok', database: 'connected' }, 200)
+  })
+
+  app.get('/api/kanban/cards', async (c) => {
+    c.header('Cache-Control', 'no-store')
+    return c.json(await listKanbanCards())
   })
 
   app.doc31('/api/openapi.json', {

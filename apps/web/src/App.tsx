@@ -3,6 +3,7 @@ import {
   type HealthResponse,
 } from '@react-playground/shared'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 
 const connectionLabels = {
   pending: { api: '確認中', database: '確認中' },
@@ -66,6 +67,12 @@ export function App() {
             </dl>
           </div>
         </section>
+        <Link
+          to="/kanban"
+          className="mt-6 inline-block rounded-sm text-sky-300 underline underline-offset-4 hover:text-sky-200 focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          カンバン
+        </Link>
       </main>
     </div>
   )

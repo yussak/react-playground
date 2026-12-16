@@ -16,3 +16,11 @@ export const healthResponseSchema = z.discriminatedUnion('status', [
 ])
 
 export type HealthResponse = z.infer<typeof healthResponseSchema>
+
+export type KanbanCard = {
+  id: string
+  title: string
+  description: string | null
+  status: 'todo' | 'in_progress' | 'done'
+  position: number
+}

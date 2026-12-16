@@ -12,7 +12,7 @@ export default defineConfig({
   webServer: [
     {
       name: 'api',
-      command: 'npm run db:migrate:test && npm run dev:api',
+      command: 'npm run db:migrate:test && npm run db:seed && npm run dev:api',
       url: `http://127.0.0.1:${apiPort}/api/health`,
       env: apiEnv,
       timeout: 60_000,
